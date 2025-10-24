@@ -17,11 +17,8 @@ from selfies.utils.selfies_utils import split_selfies
 from selfies.utils.smiles_utils import mol_to_smiles
 
 
-def decoder(
-        selfies: str,
-        compatible: bool = False,
-        attribute: bool = False) ->\
-        Union[str, Tuple[str, List[Tuple[str,  List[Tuple[int, str]]]]]]:
+def decoder(selfies: str, compatible: bool=False, attribute: bool=False
+    ) ->Union[str, Tuple[str, List[Tuple[str, List[Tuple[int, str]]]]]]:
     """Translates a SELFIES string into its corresponding SMILES string.
 
     This translation is deterministic but depends on the current semantic
@@ -46,28 +43,41 @@ def decoder(
     >>> sf.decoder('[C][=C][F]')
     'C=CF'
     """
-
-    if compatible:
-        msg = "\nselfies.decoder() may behave differently than in previous " \
-              "major releases. We recommend using SELFIES that are up to date."
-        warnings.warn(msg, stacklevel=2)
-
-    mol = MolecularGraph(attributable=attribute)
-
+    if not selfies:
+        if attribute:
+            return "", []
+        return ""
+    
+    # Create molecular graph
+    mol = MolecularGraph(attribution=attribute)
     rings = []
-    for s in selfies.split("."):
-        _derive_mol_from_symbols(
-            symbol_iter=enumerate(_tokenize_selfies(s, compatible)),
-            mol=mol,
-            selfies=selfies,
-            max_derive=float("inf"),
-            init_state=0,
-            root_atom=None,
-            rings=rings,
-            _attribute_stack=[] if attribute else None
-        )
+    
+    # Tokenize SELFIES string
+    symbol_iter = _tokenize_selfies(selfies, compatible)
+    
+    # Create enumerated iterator for symbol processing
+    enumerated_symbols = enumerate(symbol_iter)
+    
+    # Derive molecular structure from symbols
+    _derive_mol_from_symbols(
+        symbol_iter=enumerated_symbols,
+        mol=mol,
+        selfies=selfies,
+        max_derive=float('inf'),
+        init_state=2,
+        root_atom=None,
+        rings=rings,
+        _attribute_stack=[] if attribute else None
+    )
+    
+    # Form ring bonds
     _form_rings_bilocally(mol, rings)
-    return mol_to_smiles(mol, attribute)
+    
+    # Convert to SMILES
+    if attribute:
+        return mol_to_smiles(mol, attribution=True)
+    else:
+        return mol_to_smiles(mol)
 
 
 def _tokenize_selfies(selfies, compatible):

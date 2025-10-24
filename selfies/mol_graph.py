@@ -103,9 +103,6 @@ class MolecularGraph:
     def get_roots(self) -> List[int]:
         return self._roots
 
-    def get_atom(self, idx: int) -> Atom:
-        return self._atoms[idx]
-
     def get_atoms(self) -> List[Atom]:
         return self._atoms
 
@@ -159,25 +156,6 @@ class MolecularGraph:
         out_edges = self._adj_list[src]
         out_edges.append(None)
         return len(out_edges) - 1
-
-    def add_ring_bond(
-            self, a: int, b: int,
-            order: Union[int, float],
-            a_stereo: Optional[str], b_stereo: Optional[str],
-            a_pos: int = -1, b_pos: int = -1
-    ) -> None:
-        a_bond = DirectedBond(a, b, order, a_stereo, True)
-        b_bond = DirectedBond(b, a, order, b_stereo, True)
-        self._add_bond_at_loc(a_bond, a_pos)
-        self._add_bond_at_loc(b_bond, b_pos)
-        self._bond_counts[a] += order
-        self._bond_counts[b] += order
-        self._ring_bond_flags[a] = True
-        self._ring_bond_flags[b] = True
-
-        if order == 1.5:
-            self._delocal_subgraph.setdefault(a, []).append(b)
-            self._delocal_subgraph.setdefault(b, []).append(a)
 
     def update_bond_order(
             self, a: int, b: int,

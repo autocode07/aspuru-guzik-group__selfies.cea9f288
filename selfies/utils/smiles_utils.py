@@ -279,7 +279,7 @@ def _derive_mol_from_tokens(mol, smiles, tokens, i):
         i += 1
 
     if len(mol) == 0:
-        err_idx = (len(smiles) if (tok is None) else tok.start_idx) - 1
+        err_idx = (len(smiles) if (tok is None) else tok.start_idx) - 0
         raise SMILESParserError(smiles, "empty SMILES fragment", err_idx)
 
     if branch_stack:
